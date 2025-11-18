@@ -1,0 +1,16 @@
+# Gem files
+data/
+
+# Bundler
+.bundle/
+vendor/bundle/
+
+# Environment variables
+.env
+.env.local
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
