@@ -97,6 +97,9 @@ KAMAL_REGISTRY_PASSWORD=senha_do_registry
 # Primeiro deploy (configura tudo)
 kamal setup
 
+# Corrigir permissões do volume no servidor (necessário apenas uma vez)
+ssh xeon 'sudo mkdir -p /home/fernandes/gemserver-data && sudo chown -R 1000:1000 /home/fernandes/gemserver-data'
+
 # Deploys subsequentes
 kamal deploy
 ```
@@ -112,6 +115,28 @@ kamal shell
 
 # Reiniciar o servidor
 kamal app restart
+
+# Reindexar gems (gera specs.4.8.gz e outros índices)
+kamal app exec 'bundle exec ruby reindex.rb'
+```
+
+### Reindexação de gems
+
+Se você receber erros como "bad response Not Found 404 (specs.4.8.gz)", significa que os índices precisam ser regenerados:
+
+```bash
+# Via Kamal (em produção)
+kamal app exec 'bundle exec ruby reindex.rb'
+
+# Localmente (desenvolvimento)
+bundle exec ruby reindex.rb
+```
+
+Isso regenerará todos os arquivos de índice (specs.4.7.gz, specs.4.8.gz, etc.) para compatibilidade com diferentes versões do RubyGems.
+
+**Nota**: Se receber erro de permissão ao reindexar, execute:
+```bash
+ssh xeon 'sudo chown -R 1000:1000 /home/fernandes/gemserver-data'
 ```
 
 ### Volumes persistentes
