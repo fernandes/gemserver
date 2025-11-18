@@ -69,18 +69,60 @@ gem install sua-gem --source http://usuario:senha@localhost:9292
 
 ## Deploy (com Kamal)
 
-Este projeto já está configurado com Kamal. Para fazer deploy:
+Este projeto está configurado para deploy com Kamal em produção.
 
-1. Configure seu arquivo `config/deploy.yml`
-2. Execute:
+### Requisitos
+
+- Servidor configurado com SSH e Docker instalado
+- Registry Docker configurado (ex: Docker Hub, registry privado)
+
+### Configuração
+
+1. Configure as credenciais no `.env`:
+```bash
+GEMSERVER_USERNAME=seu_usuario
+GEMSERVER_PASSWORD=sua_senha_segura
+KAMAL_REGISTRY_PASSWORD=senha_do_registry
+```
+
+2. Ajuste o `config/deploy.yml` conforme necessário:
+   - `servers.web.hosts`: Endereço do servidor
+   - `proxy.host`: Domínio do servidor
+   - `registry.server`: Endereço do registry Docker
+   - `volumes`: Caminho para persistência das gems
+
+### Deploy
 
 ```bash
+# Primeiro deploy (configura tudo)
 kamal setup
+
+# Deploys subsequentes
 kamal deploy
 ```
+
+### Comandos úteis
+
+```bash
+# Ver logs do servidor
+kamal logs
+
+# Acessar shell no container
+kamal shell
+
+# Reiniciar o servidor
+kamal app restart
+```
+
+### Volumes persistentes
+
+As gems ficam armazenadas em `/home/fernandes/gemserver-data` no servidor (configurável em `config/deploy.yml`).
 
 ## Estrutura
 
 - `config.ru` - Configuração do servidor Rack
 - `Gemfile` - Dependências do projeto
-- `data/` - Diretório onde as gems são armazenadas
+- `Dockerfile` - Imagem Docker para produção
+- `config/deploy.yml` - Configuração do Kamal
+- `.kamal/secrets` - Gerenciamento de secrets (não commitar credenciais!)
+- `data/` - Diretório local onde as gems são armazenadas (desenvolvimento)

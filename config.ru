@@ -4,6 +4,23 @@ require "dotenv/load"
 
 Geminabox.data = "./data" # ... or wherever
 
+# Health check middleware - bypass authentication for /up endpoint
+class HealthCheck
+  def initialize(app)
+    @app = app
+  end
+
+  def call(env)
+    if env['PATH_INFO'] == '/up'
+      [200, {'Content-Type' => 'text/plain'}, ['OK']]
+    else
+      @app.call(env)
+    end
+  end
+end
+
+use HealthCheck
+
 # Basic Authentication
 use Rack::Auth::Basic, "Gem Server" do |username, password|
   username == ENV.fetch('GEMSERVER_USERNAME', 'admin') &&
